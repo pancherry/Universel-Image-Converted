@@ -1,4 +1,4 @@
-name: Build Flet Mobile App (Android & iOS)
+name: Build Mobile App (Android & iOS)
 
 on:
   workflow_dispatch:
@@ -7,43 +7,57 @@ on:
 
 jobs:
   build-android:
-    name: Build Android APK (Flet)
+    name: Build Android APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.11"
-      - uses: subosito/flutter-action@v2
+          node-version: "20"
+      - uses: actions/setup-java@v4
         with:
-          channel: "stable"
-      - name: Install Flet
-        run: pip install -r requirements.txt
-      - name: Build APK
-        run: flet build apk --yes --org com.pct --project uic --product "Universel Image Converted" --build-version 1.0.0
-      - name: Upload APK
+          distribution: "temurin"
+          java-version: "17"
+      - name: Install Capacitor dependencies
+        run: npm install
+      - name: Add Android & Sync
+        run: |
+          if [ ! -d "android" ]; then npx cap add android; fi
+          npx cap sync android
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: universel-image-converted-flet-android-apk
-          path: build/apk/*.apk
+          name: universel-image-converted-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
 
   build-ios:
-    name: Build iOS IPA (Flet)
+    name: Build iOS App (Unsigned IPA)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.11"
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: "stable"
-      - name: Install Flet
-        run: pip install -r requirements.txt
-      - name: Build iOS IPA
-        run: flet build ipa --yes --org com.pct --project uic --product "Universel Image Converted" --build-version 1.0.0
-      - name: Upload IPA
+          node-version: "20"
+      - name: Install Capacitor dependencies
+        run: npm install
+      - name: Add iOS & Sync
+        run: |
+          if [ ! -d "ios" ]; then npx cap add ios; fi
+          npx cap sync ios
+      - name: Build Unsigned iOS Archive
+        run: |
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/App.app Payload/ 2>/dev/null || cp -R $(find ~/Library/Developer/Xcode/DerivedData -name "App.app" -type d | head -n 1) Payload/
+          zip -r universel-image-converted-ios-unsigned.ipa Payload
+      - name: Upload iOS IPA
         uses: actions/upload-artifact@v4
         with:
-          name: universel-image-converted-flet-ios-ipa
-          path: build/ipa/*
+          name: universel-image-converted-ios-ipa
+          path: ios/App/universel-image-converted-ios-unsigned.ipa

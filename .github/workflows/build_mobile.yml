@@ -20,11 +20,11 @@ jobs:
       - name: Install Flet
         run: pip install -r requirements.txt
       - name: Build APK
-        run: flet build apk --yes --org com.pchm --project myapp --product "Calculator" --build-version 1.0.0
+        run: flet build apk --yes --org com.pct --project uic --product "Universel Image Converted" --build-version 1.0.0
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: calculator-flet-android-apk
+          name: universel-image-converted-flet-android-apk
           path: build/apk/*.apk
 
   build-ios:
@@ -41,9 +41,9 @@ jobs:
       - name: Install Flet
         run: pip install -r requirements.txt
       - name: Build iOS IPA
-        run: flet build ipa --yes --org com.pchm --project myapp --product "Calculator" --build-version 1.0.0
+        run: flet build ipa --yes --org com.pct --project uic --product "Universel Image Converted" --build-version 1.0.0
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: calculator-flet-ios-ipa
+          name: universel-image-converted-flet-ios-ipa
           path: build/ipa/*

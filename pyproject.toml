@@ -1,14 +1,14 @@
 [project]
-name = "myapp"
+name = "uic"
 version = "1.0.0"
-description = "Calculator"
+description = "Universel Image Converted"
 dependencies = [
     "flet>=0.25.2",
 ]
 
 [tool.flet]
-org = "com.pchm"
-product = "Calculator"
+org = "com.pct"
+product = "Universel Image Converted"
 copyright = "Copyright (C) 2026"
 
 [tool.flet.app]
